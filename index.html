@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>DOM Lingua — Работа с DOM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #58CC02;
+    --green-dark: #58A700;
+    --green-light: #89E219;
+    --yellow: #FFC800;
+    --yellow-dark: #E5A000;
+    --red: #FF4B4B;
+    --red-dark: #EA2B2B;
+    --blue: #1CB0F6;
+    --blue-dark: #1899D6;
+    --purple: #CE82FF;
+    --bg: #FFFFFF;
+    --bg-soft: #F7F7F7;
+    --text: #3C3C3C;
+    --text-light: #777777;
+    --border: #E5E5E5;
+  }
+  body {
+    font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg-soft);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  /* ===== ШАПКА ===== */
+  header {
+    background: white;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 900;
+    font-size: 26px;
+    color: var(--green);
+    letter-spacing: -0.5px;
+  }
+  .logo-icon {
+    font-size: 34px;
+    filter: drop-shadow(0 2px 0 var(--green-dark));
+  }
+  nav ul {
+    display: flex;
+    gap: 8px;
+    list-style: none;
+  }
+  nav a {
+    display: block;
+    padding: 10px 18px;
+    text-decoration: none;
+    color: var(--text-light);
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: 12px;
+    transition: all 0.15s;
+  }
+  nav a:hover { background: var(--bg-soft); color: var(--text); }
+  nav a.active { color: var(--blue); background: #DDF4FF; }
+  .author-badge {
+    background: var(--yellow);
+    color: #4a3800;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 2px 0 var(--yellow-dark);
+  }
+
+  /* ===== КОНТЕЙНЕР ===== */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 24px;
+  }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== ГЛАВНАЯ ===== */
+  .hero {
+    background: linear-gradient(135deg, #58CC02 0%, #89E219 100%);
+    border-radius: 24px;
+    padding: 50px 40px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 0 var(--green-dark);
+  }
+  .hero h1 {
+    font-size: 48px;
+    font-weight: 900;
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+  .hero p {
+    font-size: 20px;
+    max-width: 600px;
+    opacity: 0.95;
+    margin-bottom: 30px;
+  }
+  .hero-owl {
+    position: absolute;
+    right: 40px;
+    bottom: -20px;
+    font-size: 200px;
+    opacity: 0.95;
+    filter: drop-shadow(0 6px 0 rgba(0,0,0,0.1));
+  }
+  .btn {
+    display: inline-block;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: all 0.1s;
+    font-family: inherit;
+    text-decoration: none;
+  }
+  .btn-white {
+    background: white;
+    color: var(--green-dark);
+    box-shadow: 0 4px 0 #e0e0e0;
+  }
+  .btn-white:hover { background: #f5f5f5; }
+  .btn-white:active { box-shadow: 0 0 0 #e0e0e0; transform: translateY(4px); }
+  .btn-green {
+    background: var(--green);
+    color: white;
+    box-shadow: 0 4px 0 var(--green-dark);
+  }
+  .btn-green:hover { background: #66d914; }
+  .btn-green:active { box-shadow: 0 0 0 var(--green-dark); transform: translateY(4px); }
+  .btn-blue {
+    background: var(--blue);
+    color: white;
+    box-shadow: 0 4px 0 var(--blue-dark);
+  }
+  .btn-blue:active { box-shadow: 0 0 0 var(--blue-dark); transform: translateY(4px); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 30px;
+  }
+  .stat-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .stat-icon {
+    font-size: 40px;
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stat-label { font-size: 13px; color: var(--text-light); text-transform: uppercase; font-weight: 700; }
+  .stat-value { font-size: 24px; font-weight: 900; color: var(--text); }
+
+  /* ===== УРОКИ ===== */
+  .section-title {
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .lessons-path {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 0;
+  }
+  .lesson-node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .lesson-node:hover { transform: translateY(-4px); }
+  .lesson-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.15);
+    position: relative;
+  }
+  .lesson-circle.locked {
+    background: #E5E5E5;
+    color: #B7B7B7;
+    box-shadow: 0 6px 0 #C4C4C4;
+  }
+  .lesson-circle.done {
+    background: var(--yellow);
+    box-shadow: 0 6px 0 var(--yellow-dark);
+  }
+  .lesson-circle.current {
+    background: var(--green);
+    box-shadow: 0 6px 0 var(--green-dark);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .lesson-label {
+    margin-top: 12px;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
+    max-width: 200px;
+  }
+  .lesson-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    text-align: center;
+    max-width: 220px;
+  }
+  .connector {
+    width: 4px;
+    height: 20px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+
+  /* ===== МОДАЛКА УРОКА ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 24px;
+    max-width: 700px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 32px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: var(--bg-soft);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-light);
+    font-weight: 900;
+  }
+  .modal-close:hover { background: var(--border); }
+  .modal h2 {
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .lesson-content {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .lesson-content h3 {
+    font-size: 20px;
+    margin: 20px 0 10px;
+    color: var(--green-dark);
+    font-weight: 900;
+  }
+  .lesson-content p { margin-bottom: 12px; }
+  .code-block {
+    background: #1E1E1E;
+    color: #D4D4D4;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+    margin: 12px 0;
+    overflow-x: auto;
+    border-left: 4px solid var(--green);
+  }
+  .code-block .kw { color: #569CD6; }
+  .code-block .str { color: #CE9178; }
+  .code-block .fn { color: #DCDCAA; }
+  .code-block .cm { color: #6A9955; font-style: italic; }
+  .info-box {
+    background: #DDF4FF;
+    border-left: 4px solid var(--blue);
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin: 16px 0;
+  }
+  .info-box strong { color: var(--blue-dark); }
+
+  /* ===== ТЕСТ ===== */
+  .quiz {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 2px dashed var(--border);
+  }
+  .quiz-question {
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .quiz-option {
+    background: white;
+    border: 2px solid var(--border);
+    border-bottom-width: 4px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 700;
+    text-align: left;
+    transition: all 0.1s;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .quiz-option:hover { background: var(--bg-soft); }
+  .quiz-option.correct {
+    background: #D7FFB8;
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
+  .quiz-option.wrong {
+    background: #FFDFDF;
+    border-color: var(--red);
+    color: var(--red-dark);
+  }
+
+  /* ===== ПРАКТИКА ===== */
+  .practice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .practice-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    transition: all 0.2s;
+  }
+  .practice-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  }
+  .practice-card h3 {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .practice-card p {
+    color: var(--text-light);
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .difficulty {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .diff-easy { background: #D7FFB8; color: var(--green-dark); }
+  .diff-medium { background: #FFE8A3; color: #8a6500; }
+  .diff-hard { background: #FFDFDF; color: var(--red-dark); }
+
+  /* ===== ТРЕНАЖЁР ===== */
+  .trainer-container {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+  .trainer-header {
+    background: var(--green);
+    color: white;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .trainer-header h2 { font-size: 22px; font-weight: 900; }
+  .progress-bar {
+    flex: 1;
+    min-width: 200px;
+    height: 16px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: white;
+    border-radius: 10px;
+    transition: width 0.4s;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+  }
+  .trainer-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 500px;
+  }
+  @media (max-width: 900px) {
+    .trainer-body { grid-template-columns: 1fr; }
+  }
+  .task-panel {
+    padding: 24px;
+    border-right: 2px solid var(--border);
+  }
+  .task-title {
+    font-size: 18px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .task-desc {
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .hint-box {
+    background: #FFF4DB;
+    border-left: 4px solid var(--yellow);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .hint-box strong { color: #8a6500; }
+  .code-editor {
+    width: 100%;
+    min-height: 180px;
+    background: #1E1E1E;
+    color: #D4D4D4;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .code-editor:focus { border-color: var(--blue); }
+  .editor-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .preview-panel {
+    padding: 24px;
+    background: var(--bg-soft);
+  }
+  .preview-panel h4 {
+    font-size: 14px;
+    text-transform: uppercase;
+    color: var(--text-light);
+    font-weight: 800;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .preview-frame {
+    width: 100%;
+    min-height: 300px;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    overflow: auto;
+  }
+  .result-box {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-weight: 800;
+    display: none;
+  }
+  .result-box.success {
+    background: #D7FFB8;
+    color: var(--green-dark);
+    border: 2px solid var(--green);
+    display: block;
+  }
+  .result-box.error {
+    background: #FFDFDF;
+    color: var(--red-dark);
+    border: 2px solid var(--red);
+    display: block;
+  }
+  .task-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    gap: 10px;
+  }
+
+  /* ===== ФУТЕР ===== */
+  footer {
+    background: white;
+    border-top: 2px solid var(--border);
+    padding: 30px 24px;
+    margin-top: 60px;
+    text-align: center;
+  }
+  footer p {
+    color: var(--text-light);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  footer .author-big {
+    color: var(--green);
+    font-weight: 900;
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+
+  /* ===== АДАПТИВ ===== */
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 32px; }
+    .hero p { font-size: 16px; }
+    .hero-owl { font-size: 120px; right: 10px; }
+    nav a { padding: 8px 12px; font-size: 12px; }
+    .author-badge { display: none; }
+    .header-inner { padding: 10px 16px; }
+    main { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🦉</span>
+      <span>DOMlingua</span>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#" class="nav-link active" data-page="home">Главная</a></li>
+        <li><a href="#" class="nav-link" data-page="lessons">Уроки</a></li>
+        <li><a href="#" class="nav-link" data-page="practice">Практика</a></li>
+        <li><a href="#" class="nav-link" data-page="trainer">Тренажёр</a></li>
+      </ul>
+    </nav>
+    <div class="author-badge">✨ 11А класс</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== ГЛАВНАЯ ===== -->
+  <section class="page active" id="home">
+    <div class="hero">
+      <h1>Изучи DOM<br>как игру 🎮</h1>
+      <p>Научись управлять веб-страницами с помощью JavaScript. Уроки, практика и тренажёр — всё в одном месте!</p>
+      <button class="btn btn-white" onclick="showPage('lessons')">Начать обучение →</button>
+      <div class="hero-owl">🦉</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#D7FFB8;">📚</div>
+        <div>
+          <div class="stat-label">Уроков</div>
+          <div class="stat-value">6</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FFE8A3;">💻</div>
+        <div>
+          <div class="stat-label">Практик</div>
+          <div class="stat-value">5</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#DDF4FF;">🎯</div>
+        <div>
+          <div class="stat-label">Заданий</div>
+          <div class="stat-value">8</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#F3E8FF;">🏆</div>
+        <div>
+          <div class="stat-label">Твой XP</div>
+          <div class="stat-value" id="xp-display">0</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:40px;">Что ты узнаешь?</h2>
+    <div class="practice-grid">
+      <div class="practice-card">
+        <h3>🌳 Что такое DOM</h3>
+        <p>Дерево элементов страницы и как браузер его строит из HTML.</p>
+      </div>
+      <div class="practice-card">
+        <h3>🔍 Поиск элементов</h3>
+        <p>querySelector, getElementById и другие способы находить узлы.</p>
+      </div>
+      <div class="practice-card">
+        <h3>✏️ Изменение содержимого</h3>
+        <p>textContent, innerHTML — меняем текст и разметку на лету.</p>
+      </div>
+      <div class="practice-card">
+        <h3>🎨 Стили и классы</h3>
+        <p>style, classList — управляем внешним видом элементов.</p>
+      </div>
+      <div class="practice-card">
+        <h3>🧱 Создание элементов</h3>
+        <p>createElement, append, remove — добавляем и удаляем узлы.</p>
+      </div>
+      <div class="practice-card">
+        <h3>⚡ События</h3>
+        <p>addEventListener — делаем страницу интерактивной.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== УРОКИ ===== -->
+  <section class="page" id="lessons">
+    <h2 class="section-title">🗺️ Путь обучения</h2>
+    <p style="color:var(--text-light); margin-bottom:20px;">Проходи уроки по порядку и зарабатывай XP!</p>
+    <div class="lessons-path" id="lessons-path"></div>
+  </section>
+
+  <!-- ===== ПРАКТИКА ===== -->
+  <section class="page" id="practice">
+    <h2 class="section-title">💪 Практические работы</h2>
+    <p style="color:var(--text-light); margin-bottom:24px;">Закрепи знания на реальных задачах</p>
+    <div class="practice-grid" id="practice-grid"></div>
+  </section>
+
+  <!-- ===== ТРЕНАЖЁР ===== -->
+  <section class="page" id="trainer">
+    <h2 class="section-title">🎯 Тренажёр кода</h2>
+    <p style="color:var(--text-light); margin-bottom:24px;">Пиши JavaScript и сразу смотри результат</p>
+    <div class="trainer-container">
+      <div class="trainer-header">
+        <h2 id="trainer-task-title">Задание 1 из 8</h2>
+        <div class="progress-bar">
+          <div class="progress-fill" id="trainer-progress" style="width:12.5%"></div>
+        </div>
+      </div>
+      <div class="trainer-body">
+        <div class="task-panel">
+          <div class="task-title" id="task-title"></div>
+          <div class="task-desc" id="task-desc"></div>
+          <div class="hint-box" id="task-hint"></div>
+          <textarea class="code-editor" id="code-editor" spellcheck="false"></textarea>
+          <div class="editor-buttons">
+            <button class="btn btn-green" onclick="runCode()">▶ Запустить</button>
+            <button class="btn btn-blue" onclick="checkTask()">✓ Проверить</button>
+            <button class="btn btn-white" style="color:var(--text); box-shadow:0 4px 0 var(--border);" onclick="resetCode()">↺ Сбросить</button>
+          </div>
+          <div class="result-box" id="result-box"></div>
+          <div class="task-nav">
+            <button class="btn btn-white" style="color:var(--text); box-shadow:0 4px 0 var(--border);" onclick="prevTask()">← Назад</button>
+            <button class="btn btn-green" onclick="nextTask()">Дальше →</button>
+          </div>
+        </div>
+        <div class="preview-panel">
+          <h4>👁 Предпросмотр</h4>
+          <div class="preview-frame" id="preview-frame"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Модальное окно урока -->
+<div class="modal-overlay" id="lesson-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<footer>
+  <p class="author-big">🎓 Проект подготовил: Русинов Давид</p>
+  <p>Ученик 11А класса • 2026 год</p>
+  <p style="margin-top:10px;">Сделано с 🦉 и любовью к коду</p>
+</footer>
+
+<script>
+// ===== НАВИГАЦИЯ =====
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    showPage(link.dataset.page);
+  });
+});
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.querySelector(`.nav-link[data-page="${page}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== XP =====
+let xp = 0;
+function addXP(amount) {
+  xp += amount;
+  document.getElementById('xp-display').textContent = xp;
+  const el = document.getElementById('xp-display');
+  el.style.color = 'var(--green)';
+  el.style.transform = 'scale(1.3)';
+  setTimeout(() => {
+    el.style.color = '';
+    el.style.transform = '';
+  }, 400);
+}
+
+// ===== УРОКИ =====
+const lessons = [
+  {
+    icon: '🌳',
+    title: 'Что такое DOM',
+    desc: 'Введение в объектную модель документа',
+    content: `
+      <h3>🌳 Что такое DOM?</h3>
+      <p><strong>DOM (Document Object Model)</strong> — это программный интерфейс для HTML-документов. Он представляет страницу в виде дерева объектов, где каждый элемент, атрибут и текст — это отдельный узел.</p>
+      <div class="info-box"><strong>🦉 Факт:</strong> DOM позволяет JavaScript "видеть" страницу и изменять её содержимое, структуру и стили.</div>
+      <h3>Как выглядит DOM-дерево?</h3>
+      <p>Для HTML-кода:</p>
+      <div class="code-block"><span class="kw">&lt;html&gt;</span>
+  <span class="kw">&lt;body&gt;</span>
+    <span class="kw">&lt;h1&gt;</span>Привет<span class="kw">&lt;/h1&gt;</span>
+    <span class="kw">&lt;p&gt;</span>Мир!<span class="kw">&lt;/p&gt;</span>
+  <span class="kw">&lt;/body&gt;</span>
+<span class="kw">&lt;/html&gt;</span></div>
+      <p>DOM будет таким:</p>
+      <div class="code-block">document
+  └── html
+       └── body
+            ├── h1 → "Привет"
+            └── p  → "Мир!"</div>
+      <h3>Главный объект — document</h3>
+      <p>Чтобы работать с DOM, мы используем глобальный объект <code>document</code>:</p>
+      <div class="code-block"><span class="cm">// Получить заголовок страницы</span>
+console.<span class="fn">log</span>(document.<span class="fn">title</span>);</div>
+    `,
+    quiz: {
+      q: 'Что такое DOM?',
+      options: [
+        'Язык программирования',
+        'Дерево объектов HTML-документа',
+        'База данных браузера',
+        'CSS-фреймворк'
+      ],
+      correct: 1
+    }
+  },
+  {
+    icon: '🔍',
+    title: 'Поиск элементов',
+    desc: 'querySelector и другие методы',
+    content: `
+      <h3>🔍 Как найти элемент на странице?</h3>
+      <p>Прежде чем изменить элемент, его нужно найти. Для этого есть несколько методов:</p>
+      <h3>getElementById</h3>
+      <p>Ищет элемент по его id (самый быстрый способ):</p>
+      <div class="code-block"><span class="cm">// HTML: &lt;div id="app"&gt;...&lt;/div&gt;</span>
+<span class="kw">const</span> app = document.<span class="fn">getElementById</span>(<span class="str">'app'</span>);</div>
+      <h3>querySelector</h3>
+      <p>Возвращает <strong>первый</strong> элемент по CSS-селектору:</p>
+      <div class="code-block"><span class="kw">const</span> btn = document.<span class="fn">querySelector</span>(<span class="str">'.button'</span>);
+<span class="kw">const</span> first = document.<span class="fn">querySelector</span>(<span class="str">'#menu li'</span>);</div>
+      <h3>querySelectorAll</h3>
+      <p>Возвращает <strong>все</strong> подходящие элементы:</p>
+      <div class="code-block"><span class="kw">const</span> items = document.<span class="fn">querySelectorAll</span>(<span class="str">'.item'</span>);
+items.<span class="fn">forEach</span>(item => console.<span class="fn">log</span>(item));</div>
+      <div class="info-box"><strong>💡 Совет:</strong> querySelector — самый универсальный метод. Он понимает любые CSS-селекторы!</div>
+    `,
+    quiz: {
+      q: 'Какой метод вернёт ВСЕ элементы по селектору?',
+      options: [
+        'getElementById',
+        'querySelector',
+        'querySelectorAll',
+        'getElement'
+      ],
+      correct: 2
+    }
+  },
+  {
+    icon: '✏️',
+    title: 'Изменение текста',
+    desc: 'textContent и innerHTML',
+    content: `
+      <h3>✏️ Меняем содержимое элементов</h3>
+      <p>После того как мы нашли элемент, можно изменить его содержимое.</p>
+      <h3>textContent</h3>
+      <p>Меняет только <strong>текст</strong> внутри элемента (безопасно):</p>
+      <div class="code-block"><span class="kw">const</span> h1 = document.<span class="fn">querySelector</span>(<span class="str">'h1'</span>);
+h1.textContent = <span class="str">'Новый заголовок'</span>;</div>
+      <h3>innerHTML</h3>
+      <p>Позволяет вставить <strong>HTML-разметку</strong>:</p>
+      <div class="code-block"><span class="kw">const</span> div = document.<span class="fn">querySelector</span>(<span class="str">'.box'</span>);
+div.innerHTML = <span class="str">'&lt;b&gt;Жирный&lt;/b&gt; текст'</span>;</div>
+      <div class="info-box"><strong>⚠️ Важно:</strong> innerHTML может быть опасен, если вставлять туда данные от пользователя — это может привести к XSS-атакам. Используй textContent, когда нужен просто текст.</div>
+      <h3>Сравнение</h3>
+      <div class="code-block">el.textContent = <span class="str">'&lt;b&gt;Hi&lt;/b&gt;'</span>; 
+<span class="cm">// Покажет literally: &lt;b&gt;Hi&lt;/b&gt;</span>
+
+el.innerHTML = <span class="str">'&lt;b&gt;Hi&lt;/b&gt;'</span>;
+<span class="cm">// Покажет: Hi (жирным)</span></div>
+    `,
+    quiz: {
+      q: 'Что безопаснее использовать для вставки текста?',
+      options: [
+        'innerHTML',
+        'textContent',
+        'outerHTML',
+        'insertHTML'
+      ],
+      correct: 1
+    }
+  },
+  {
+    icon: '🎨',
+    title: 'Стили и классы',
+    desc: 'Управление внешним видом',
+    content: `
+      <h3>🎨 Меняем стили через JavaScript</h3>
+      <h3>Свойство style</h3>
+      <p>Прямое изменение inline-стилей:</p>
+      <div class="code-block"><span class="kw">const</span> box = document.<span class="fn">querySelector</span>(<span class="str">'.box'</span>);
+box.style.backgroundColor = <span class="str">'red'</span>;
+box.style.color = <span class="str">'white'</span>;
+box.style.padding = <span class="str">'20px'</span>;</div>
+      <h3>classList</h3>
+      <p>Удобное управление CSS-классами:</p>
+      <div class="code-block"><span class="kw">const</span> el = document.<span class="fn">querySelector</span>(<span class="str">'.item'</span>);
+
+el.classList.<span class="fn">add</span>(<span class="str">'active'</span>);       <span class="cm">// добавить класс</span>
+el.classList.<span class="fn">remove</span>(<span class="str">'hidden'</span>);    <span class="cm">// удалить класс</span>
+el.classList.<span class="fn">toggle</span>(<span class="str">'open'</span>);      <span class="cm">// переключить</span>
+el.classList.<span class="fn">contains</span>(<span class="str">'active'</span>);  <span class="cm">// проверить</span></div>
+      <div class="info-box"><strong>🦉 Совет:</strong> Лучше добавлять/убирать классы, чем менять style напрямую — так код чище и быстрее.</div>
+    `,
+    quiz: {
+      q: 'Какой метод ПЕРЕКЛЮЧАЕТ класс (добавляет, если нет; удаляет, если есть)?',
+      options: [
+        'add',
+        'remove',
+        'toggle',
+        'switch'
+      ],
+      correct: 2
+    }
+  },
+  {
+    icon: '🧱',
+    title: 'Создание элементов',
+    desc: 'createElement, append, remove',
+    content: `
+      <h3>🧱 Создаём новые элементы</h3>
+      <h3>createElement</h3>
+      <p>Создаёт новый DOM-элемент:</p>
+      <div class="code-block"><span class="kw">const</span> p = document.<span class="fn">createElement</span>(<span class="str">'p'</span>);
+p.textContent = <span class="str">'Новый параграф'</span>;</div>
+      <h3>Добавление на страницу</h3>
+      <div class="code-block"><span class="kw">const</span> container = document.<span class="fn">querySelector</span>(<span class="str">'.box'</span>);
+
+container.<span class="fn">append</span>(p);        <span class="cm">// в конец</span>
+container.<span class="fn">prepend</span>(p);       <span class="cm">// в начало</span>
+container.<span class="fn">before</span>(p);        <span class="cm">// перед элементом</span>
+container.<span class="fn">after</span>(p);         <span class="cm">// после элемента</span></div>
+      <h3>Удаление элементов</h3>
+      <div class="code-block"><span class="kw">const</span> el = document.<span class="fn">querySelector</span>(<span class="str">'.old'</span>);
+el.<span class="fn">remove</span>();</div>
+      <div class="info-box"><strong>💡 Пример:</strong> Так делают списки задач, ленты постов и любые динамические интерфейсы!</div>
+    `,
+    quiz: {
+      q: 'Какой метод добавляет элемент В КОНЕЦ родителя?',
+      options: [
+        'prepend',
+        'append',
+        'insertFirst',
+        'addChild'
+      ],
+      correct: 1
+    }
+  },
+  {
+    icon: '⚡',
+    title: 'События',
+    desc: 'addEventListener и обработка',
+    content: `
+      <h3>⚡ Делаем страницу интерактивной</h3>
+      <p>События — это действия пользователя: клик, нажатие клавиши, движение мыши.</p>
+      <h3>addEventListener</h3>
+      <div class="code-block"><span class="kw">const</span> btn = document.<span class="fn">querySelector</span>(<span class="str">'button'</span>);
+
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () => {
+  <span class="fn">alert</span>(<span class="str">'Клик!'</span>);
+});</div>
+      <h3>Популярные события</h3>
+      <div class="code-block"><span class="cm">// Мышь</span>
+<span class="str">'click'</span>, <span class="str">'dblclick'</span>, <span class="str">'mouseover'</span>
+
+<span class="cm">// Клавиатура</span>
+<span class="str">'keydown'</span>, <span class="str">'keyup'</span>
+
+<span class="cm">// Формы</span>
+<span class="str">'submit'</span>, <span class="str">'input'</span>, <span class="str">'change'</span>
+
+<span class="cm">// Страница</span>
+<span class="str">'load'</span>, <span class="str">'scroll'</span>, <span class="str">'resize'</span></div>
+      <h3>Объект события</h3>
+      <div class="code-block">btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, (event) => {
+  console.<span class="fn">log</span>(event.target); <span class="cm">// что кликнули</span>
+  console.<span class="fn">log</span>(event.clientX); <span class="cm">// координата X</span>
+});</div>
+      <div class="info-box"><strong>🦉 Финальный босс:</strong> События — основа всех интерактивных сайтов. Без них не работает ни одна кнопка!</div>
+    `,
+    quiz: {
+      q: 'Какой метод добавляет обработчик события?',
+      options: [
+        'onClick',
+        'addEvent',
+        'addEventListener',
+        'bindEvent'
+      ],
+      correct: 2
+    }
+  }
+];
+
+// ===== РЕНДЕР УРОКОВ =====
+const pathContainer = document.getElementById('lessons-path');
+lessons.forEach((lesson, i) => {
+  const node = document.createElement('div');
+  node.className = 'lesson-node';
+  node.onclick = () => openLesson(i);
+  const status = i === 0 ? 'current' : 'locked';
+  node.innerHTML = `
+    <div class="lesson-circle ${status}" data-idx="${i}">
+      ${status === 'locked' ? '🔒' : lesson.icon}
+    </div>
+    <div class="lesson-label">${lesson.title}</div>
+    <div class="lesson-desc">${lesson.desc}</div>
+  `;
+  pathContainer.appendChild(node);
+  if (i < lessons.length - 1) {
+    const conn = document.createElement('div');
+    conn.className = 'connector';
+    pathContainer.appendChild(conn);
+  }
+});
+
+function openLesson(idx) {
+  const lesson = lessons[idx];
+  const modal = document.getElementById('lesson-modal');
+  const content = document.getElementById('modal-content');
+  content.innerHTML = `
+    <h2>${lesson.icon} ${lesson.title}</h2>
+    <div class="lesson-content">${lesson.content}</div>
+    <div class="quiz">
+      <div class="quiz-question">🎯 ${lesson.quiz.q}</div>
+      <div class="quiz-options">
+        ${lesson.quiz.options.map((opt, i) => 
+          `<button class="quiz-option" onclick="answerQuiz(${idx}, ${i}, this)">${opt}</button>`
+        ).join('')}
+      </div>
+      <div id="quiz-result-${idx}"></div>
+    </div>
+  `;
+  modal.classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('lesson-modal').classList.remove('active');
+}
+document.getElementById('lesson-modal').addEventListener('click', e => {
+  if (e.target.id === 'lesson-modal') closeModal();
+});
+
+const completedLessons = new Set();
+function answerQuiz(lessonIdx, answerIdx, btn) {
+  const lesson = lessons[lessonIdx];
+  const options = btn.parentElement.querySelectorAll('.quiz-option');
+  options.forEach(o => o.disabled = true);
+  const result = document.getElementById(`quiz-result-${lessonIdx}`);
+  if (answerIdx === lesson.quiz.correct) {
+    btn.classList.add('correct');
+    result.innerHTML = `<div class="result-box success" style="display:block; margin-top:16px;">🎉 Отлично! +20 XP</div>`;
+    if (!completedLessons.has(lessonIdx)) {
+      completedLessons.add(lessonIdx);
+      addXP(20);
+      // Разблокировать следующий урок
+      const circle = document.querySelector(`.lesson-circle[data-idx="${lessonIdx}"]`);
+      circle.classList.remove('current');
+      circle.classList.add('done');
+      circle.innerHTML = '✓';
+      const nextCircle = document.querySelector(`.lesson-circle[data-idx="${lessonIdx + 1}"]`);
+      if (nextCircle && nextCircle.classList.contains('locked')) {
+        nextCircle.classList.remove('locked');
+        nextCircle.classList.add('current');
+        nextCircle.innerHTML = lessons[lessonIdx + 1].icon;
+      }
+    }
+  } else {
+    btn.classList.add('wrong');
+    options[lesson.quiz.correct].classList.add('correct');
+    result.innerHTML = `<div class="result-box error" style="display:block; margin-top:16px;">❌ Неверно. Попробуй ещё раз в следующий раз!</div>`;
+  }
+}
+
+// ===== ПРАКТИКА =====
+const practices = [
+  {
+    icon: '📝',
+    title: 'Практика 1: Привет, DOM!',
+    difficulty: 'easy',
+    diffLabel: 'Легко',
+    desc: 'Найди элемент по id и измени его текст.',
+    task: `Создай HTML-страницу с заголовком <code>&lt;h1 id="title"&gt;Привет&lt;/h1&gt;</code>. С помощью JavaScript найди этот элемент и измени его текст на "Привет, DOM!"`
+  },
+  {
+    icon: '🎨',
+    title: 'Практика 2: Раскрась кнопки',
+    difficulty: 'easy',
+    diffLabel: 'Легко',
+    desc: 'Используй querySelectorAll и циклы.',
+    task: `На странице есть 5 кнопок с классом <code>.btn</code>. С помощью <code>querySelectorAll</code> и цикла <code>forEach</code> сделай фон каждой второй кнопки зелёным, а остальных — синим.`
+  },
+  {
+    icon: '📋',
+    title: 'Практика 3: Список дел',
+    difficulty: 'medium',
+    diffLabel: 'Средне',
+    desc: 'Создание элементов и обработка событий.',
+    task: `Создай приложение "Список дел": поле ввода, кнопка "Добавить" и список <code>&lt;ul&gt;</code>. При клике на кнопку — новый <code>&lt;li&gt;</code> с текстом из поля добавляется в список. По клику на пункт — он зачёркивается.`
+  },
+  {
+    icon: '🌓',
+    title: 'Практика 4: Тёмная тема',
+    difficulty: 'medium',
+    diffLabel: 'Средне',
+    desc: 'Работа с classList и localStorage.',
+    task: `Добавь кнопку "Переключить тему". По клику на <code>body</code> добавляется/убирается класс <code>dark</code>. Сохрани выбор пользователя в <code>localStorage</code>, чтобы при перезагрузке тема оставалась.`
+  },
+  {
+    icon: '🎮',
+    title: 'Практика 5: Кликер',
+    difficulty: 'hard',
+    diffLabel: 'Сложно',
+    desc: 'События, счётчики и анимация.',
+    task: `Создай игру-кликер: большая кнопка в центре, счётчик кликов сверху. При каждом клике — счётчик увеличивается, а кнопка на мгновение уменьшается (анимация transform). Добавь кнопку "Сброс".`
+  }
+];
+
+const practiceGrid = document.getElementById('practice-grid');
+practices.forEach(p => {
+  const card = document.createElement('div');
+  card.className = 'practice-card';
+  card.innerHTML = `
+    <span class="difficulty diff-${p.difficulty}">${p.diffLabel}</span>
+    <h3>${p.icon} ${p.title}</h3>
+    <p>${p.desc}</p>
+    <div style="background:var(--bg-soft); padding:14px; border-radius:12px; font-size:14px; margin-bottom:16px;">${p.task}</div>
+    <button class="btn btn-green" onclick="showPage('trainer')">Решить в тренажёре →</button>
+  `;
+  practiceGrid.appendChild(card);
+});
+
+// ===== ТРЕНАЖЁР =====
+const tasks = [
+  {
+    title: 'Задание 1: Измени текст',
+    desc: 'В HTML есть элемент <code>&lt;p id="text"&gt;Старый текст&lt;/p&gt;</code>. Измени его содержимое на "Привет, DOM!" с помощью textContent.',
+    hint: '💡 Подсказка: используй document.querySelector("#text").textContent = "..."',
+    template: `<p id="text">Старый текст</p>`,
+    starter: `// Напиши код здесь:\n`,
+    check: (doc) => {
+      const el = doc.getElementById('text');
+      return el && el.textContent.trim() === 'Привет, DOM!';
+    }
+  },
+  {
+    title: 'Задание 2: Поменяй цвет',
+    desc: 'Сделай фон элемента <code>&lt;div id="box"&gt;...&lt;/div&gt;</code> красным, а текст — белым.',
+    hint: '💡 Подсказка: element.style.backgroundColor = "red"',
+    template: `<div id="box" style="padding:20px;">Коробочка</div>`,
+    starter: `const box = document.querySelector("#box");\n// Поменяй стили:\n`,
+    check: (doc) => {
+      const el = doc.getElementById('box');
+      if (!el) return false;
+      const bg = el.style.backgroundColor.toLowerCase();
+      const color = el.style.color.toLowerCase();
+      return (bg.includes('red') || bg === 'rgb(255, 0, 0)') && 
+             (color.includes('white') || color === 'rgb(255, 255, 255)');
+    }
+  },
+  {
+    title: 'Задание 3: Добавь класс',
+    desc: 'Добавь класс "active" элементу <code>&lt;button id="btn"&gt;Кнопка&lt;/button&gt;</code>.',
+    hint: '💡 Подсказка: element.classList.add("active")',
+    template: `<button id="btn">Кнопка</button>
+<style>.active { background: lime; padding: 10px; }</style>`,
+    starter: `// Добавь класс "active" к кнопке:\n`,
+    check: (doc) => {
+      const el = doc.getElementById('btn');
+      return el && el.classList.contains('active');
+    }
+  },
+  {
+    title: 'Задание 4: Создай элемент',
+    desc: 'Создай новый элемент <code>&lt;li&gt;</code> с текстом "Новый пункт" и добавь его в список <code>&lt;ul id="list"&gt;</code>.',
+    hint: '💡 Подсказка: document.createElement("li"), затем list.append(li)',
+    template: `<ul id="list">
+  <li>Пункт 1</li>
+  <li>Пункт 2</li>
+</ul>`,
+    starter: `// Создай новый li и добавь в #list:\n`,
+    check: (doc) => {
+      const list = doc.getElementById('list');
+      if (!list) return false;
+      const items = list.querySelectorAll('li');
+      return Array.from(items).some(li => li.textContent.trim() === 'Новый пункт');
+    }
+  },
+  {
+    title: 'Задание 5: Удали элемент',
+    desc: 'Удали элемент <code>&lt;p id="remove-me"&gt;...&lt;/p&gt;</code> со страницы.',
+    hint: '💡 Подсказка: element.remove()',
+    template: `<p>Останусь</p>
+<p id="remove-me">Удали меня!</p>
+<p>И я останусь</p>`,
+    starter: `// Удали элемент с id="remove-me":\n`,
+    check: (doc) => {
+      return !doc.getElementById('remove-me');
+    }
+  },
+  {
+    title: 'Задание 6: innerHTML',
+    desc: 'Вставь в <code>&lt;div id="content"&gt;&lt;/div&gt;</code> HTML: <code>&lt;b&gt;Жирный&lt;/b&gt; текст</code>',
+    hint: '💡 Подсказка: element.innerHTML = "<b>...</b> ..."',
+    template: `<div id="content"></div>`,
+    starter: `// Вставь HTML в #content:\n`,
+    check: (doc) => {
+      const el = doc.getElementById('content');
+      return el && el.querySelector('b') && el.querySelector('b').textContent === 'Жирный';
+    }
+  },
+  {
+    title: 'Задание 7: Обработчик клика',
+    desc: 'Добавь обработчик клика на кнопку <code>&lt;button id="btn"&gt;Нажми&lt;/button&gt;</code>. При клике меняй её текст на "Нажато!".',
+    hint: '💡 Подсказка: btn.addEventListener("click", () => { ... })',
+    template: `<button id="btn">Нажми</button>`,
+    starter: `const btn = document.querySelector("#btn");\n// Добавь обработчик клика:\n`,
+    check: (doc) => {
+      const btn = doc.getElementById('btn');
+      if (!btn) return false;
+      btn.click();
+      return btn.textContent.trim() === 'Нажато!';
+    }
+  },
+  {
+    title: 'Задание 8: Финальный босс 🏆',
+    desc: 'Создай 3 элемента <code>&lt;span&gt;★&lt;/span&gt;</code> и добавь их в <code>&lt;div id="stars"&gt;&lt;/div&gt;</code>. Покрась каждую звезду в жёлтый цвет.',
+    hint: '💡 Подсказка: цикл for + createElement + append + style.color',
+    template: `<div id="stars"></div>`,
+    starter: `const container = document.querySelector("#stars");\n// Создай 3 жёлтых звезды:\n`,
+    check: (doc) => {
+      const stars = doc.querySelectorAll('#stars span');
+      if (stars.length !== 3) return false;
+      return Array.from(stars).every(s => 
+        s.textContent.trim() === '★' && 
+        (s.style.color.toLowerCase().includes('yellow') || 
+         s.style.color.toLowerCase().includes('gold') ||
+         s.style.color === 'rgb(255, 255, 0)')
+      );
+    }
+  }
+];
+
+let currentTask = 0;
+const completedTasks = new Set();
+
+function loadTask() {
+  const task = tasks[currentTask];
+  document.getElementById('task-title').textContent = task.title;
+  document.getElementById('task-desc').innerHTML = task.desc;
+  document.getElementById('task-hint').innerHTML = task.hint;
+  document.getElementById('code-editor').value = task.starter;
+  document.getElementById('trainer-task-title').textContent = `Задание ${currentTask + 1} из ${tasks.length}`;
+  document.getElementById('trainer-progress').style.width = `${((currentTask + 1) / tasks.length) * 100}%`;
+  document.getElementById('result-box').className = 'result-box';
+  document.getElementById('result-box').textContent = '';
+  renderPreview(task.template, task.starter);
+}
+
+function renderPreview(html, code) {
+  const frame = document.getElementById('preview-frame');
+  const fullHTML = `
+    <!DOCTYPE html>
+    <html>
+    <head><style>body{font-family:sans-serif;padding:10px;}</style></head>
+    <body>${html}<script>try{${code}}catch(e){document.body.innerHTML+='<pre style="color:red">'+e.message+'</pre>'}<\/script></body>
+    </html>`;
+  frame.innerHTML = '';
+  const iframe = document.createElement('iframe');
+  iframe.style.width = '100%';
+  iframe.style.height = '300px';
+  iframe.style.border = 'none';
+  iframe.srcdoc = fullHTML;
+  frame.appendChild(iframe);
+}
+
+function runCode() {
+  const task = tasks[currentTask];
+  const code = document.getElementById('code-editor').value;
+  renderPreview(task.template, code);
+}
+
+function checkTask() {
+  const task = tasks[currentTask];
+  const code = document.getElementById('code-editor').value;
+  const result = document.getElementById('result-box');
+  
+  // Создаём скрытый документ для проверки
+  const testDoc = document.implementation.createHTMLDocument();
+  testDoc.body.innerHTML = task.template;
+  try {
+    const fakeWindow = { document: testDoc };
+    const wrappedCode = `
+      const document = this.document;
+      const window = this;
+      ${code}
+    `;
+    const fn = new Function(wrappedCode);
+    fn.call(fakeWindow);
+  } catch(e) {
+    result.className = 'result-box error';
+    result.textContent = `❌ Ошибка: ${e.message}`;
+    return;
+  }
+  
+  if (task.check(testDoc)) {
+    result.className = 'result-box success';
+    result.textContent = `🎉 Отлично! Задание выполнено! +15 XP`;
+    if (!completedTasks.has(currentTask)) {
+      completedTasks.add(currentTask);
+      addXP(15);
+    }
+  } else {
+    result.className = 'result-box error';
+    result.textContent = `❌ Пока не совсем. Проверь код и попробуй снова!`;
+  }
+}
+
+function resetCode() {
+  document.getElementById('code-editor').value = tasks[currentTask].starter;
+  runCode();
+}
+
+function nextTask() {
+  if (currentTask < tasks.length - 1) {
+    currentTask++;
+    loadTask();
+  } else {
+    alert('🏆 Поздравляем! Ты прошёл все задания тренажёра!');
+  }
+}
+
+function prevTask() {
+  if (currentTask > 0) {
+    currentTask--;
+    loadTask();
+  }
+}
+
+// Инициализация
+loadTask();
+</script>
+
+</body>
+</html>
